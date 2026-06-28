@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart — TechDrop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: #1e1e2e;
+      --accent: #6c63ff; --accent2: #ff6584; --text: #f0f0f5; --muted: #8888aa;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(12px); z-index: 10;
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-decoration: none;
+    }
+    .nav-right { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-link { font-size: 0.85rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-link:hover { color: var(--text); }
+
+    .page-wrap { max-width: 1000px; margin: 2.5rem auto 4rem; padding: 0 2rem; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 2rem; }
+
+    .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
+    @media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } }
+
+    /* Items */
+    .cart-items { display: flex; flex-direction: column; gap: 1rem; }
+    .cart-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1.25rem;
+    }
+    .item-emoji { font-size: 2.5rem; flex-shrink: 0; }
+    .item-info { flex: 1; }
+    .item-name { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; }
+    .item-color { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .item-price { font-size: 0.88rem; color: var(--muted); margin-top: 0.3rem; }
+    .item-price strong { color: var(--accent); }
+
+    .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; }
+    .qty-form { display: flex; align-items: center; gap: 0.4rem; }
+    .qty-select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.85rem; cursor: pointer;
+    }
+    .item-subtotal { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+    .remove-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.78rem;
+      transition: color 0.2s; padding: 0; text-decoration: underline;
+    }
+    .remove-btn:hover { color: var(--accent2); }
+
+    .empty-cart {
+      text-align: center; padding: 4rem 2rem; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+    }
+    .empty-cart .icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .empty-cart p { color: var(--muted); margin-bottom: 1.5rem; }
+    .empty-cart a {
+      display: inline-block; background: var(--accent); color: #fff; border-radius: 10px;
+      padding: 0.75rem 1.75rem; font-weight: 600; text-decoration: none; font-size: 0.9rem;
+    }
+
+    /* Summary */
+    .cart-summary {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; position: sticky; top: 90px;
+    }
+    .summary-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); }
+    .summary-row.total { color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.25rem; }
+    .free-ship { color: #22c55e; font-size: 0.78rem; text-align: center; }
+    .checkout-btn {
+      display: block; width: 100%; padding: 0.9rem; background: var(--accent); color: #fff;
+      border: none; border-radius: 12px; font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      text-align: center; transition: opacity 0.2s, transform 0.15s; margin-top: 0.5rem;
+    }
+    .checkout-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .continue-link { text-align: center; font-size: 0.8rem; color: var(--muted); }
+    .continue-link a { color: var(--muted); }
+    .continue-link a:hover { color: var(--text); }
+    .trust-badges { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .trust { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 0.3rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="logo">TechDrop</a>
+    <div class="nav-right">
+      <a href="/shop" class="nav-link">← Continue Shopping</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+    <h1>Your Cart {% if items %}({{ items|length }} item{% if items|length > 1 %}s{% endif %}){% endif %}</h1>
+
+    {% if items %}
+    <div class="cart-layout">
+      <div class="cart-items">
+        {% for item in items %}
+        <div class="cart-item">
+          <div class="item-emoji">{{ item.product.emoji }}</div>
+          <div class="item-info">
+            <div class="item-name">{{ item.product.name }}</div>
+            {% if item.color %}<div class="item-color">Color: {{ item.color }}</div>{% endif %}
+            <div class="item-price">${{ "%.2f"|format(item.product.price) }} each · subtotal <strong>${{ "%.2f"|format(item.subtotal) }}</strong></div>
+          </div>
+          <div class="item-right">
+            <form action="/cart/update" method="post" class="qty-form">
+              <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              <span style="font-size:0.78rem;color:var(--muted)">Qty:</span>
+              <select name="qty" class="qty-select" onchange="this.form.submit()">
+                {% for n in range(1, 11) %}
+                <option value="{{ n }}" {% if n == item.qty %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+              </select>
+            </form>
+            <div class="item-subtotal">${{ "%.2f"|format(item.subtotal) }}</div>
+            <form action="/cart/remove" method="post">
+              <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              <button class="remove-btn" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-row"><span>Subtotal</span><span>${{ "%.2f"|format(subtotal) }}</span></div>
+        <div class="summary-row"><span>Shipping</span><span style="color:#22c55e">Free</span></div>
+        <div class="summary-row"><span>Tax (8%)</span><span>${{ "%.2f"|format(tax) }}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${{ "%.2f"|format(total) }}</span></div>
+        <div class="free-ship">🎉 You qualify for free shipping!</div>
+        <a href="/checkout" class="checkout-btn">Checkout →</a>
+        <div class="continue-link"><a href="/shop">or continue shopping</a></div>
+        <div class="trust-badges">
+          <span class="trust">🔒 Secure checkout</span>
+          <span class="trust">✓ Free returns</span>
+          <span class="trust">📦 Fast shipping</span>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="empty-cart">
+      <div class="icon">🛒</div>
+      <p>Your cart is empty. Time to fix that.</p>
+      <a href="/shop">Browse the Shop</a>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

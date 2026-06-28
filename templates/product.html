@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ p.name }} — TechDrop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: #1e1e2e;
+      --accent: #6c63ff; --accent2: #ff6584; --text: #f0f0f5; --muted: #8888aa;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(12px); z-index: 10;
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-decoration: none;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-link { font-size: 0.85rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-link:hover { color: var(--text); }
+    .cart-btn {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); padding: 0.5rem 1rem; border-radius: 8px;
+      text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: border-color 0.2s;
+    }
+    .cart-btn:hover { border-color: var(--accent); }
+    .cart-badge {
+      background: var(--accent); color: #fff; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; min-width: 18px; text-align: center;
+    }
+
+    .breadcrumb { max-width: 1100px; margin: 1.5rem auto 0; padding: 0 2rem; font-size: 0.82rem; color: var(--muted); }
+    .breadcrumb a { color: var(--muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--text); }
+    .breadcrumb span { margin: 0 0.4rem; }
+
+    .product-layout {
+      max-width: 1100px; margin: 2rem auto 4rem; padding: 0 2rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+    }
+    @media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; gap: 2rem; } }
+
+    /* LEFT: visual */
+    .product-visual {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      height: 380px; position: relative; overflow: hidden;
+    }
+    .product-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(108,99,255,0.15) 0%, transparent 60%);
+    }
+    .product-emoji { font-size: 9rem; line-height: 1; position: relative; z-index: 1; }
+    .product-badge {
+      position: absolute; top: 1.25rem; left: 1.25rem;
+      background: rgba(108,99,255,0.2); border: 1px solid rgba(108,99,255,0.4);
+      color: var(--accent); font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 999px;
+    }
+
+    /* RIGHT: info */
+    .product-info { display: flex; flex-direction: column; gap: 1.25rem; }
+    .product-name { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .product-rating { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+    .stars { color: #f5c842; letter-spacing: 1px; }
+    .rating-val { color: var(--text); font-weight: 600; }
+    .product-price { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .product-long-desc { font-size: 0.93rem; color: var(--muted); line-height: 1.75; }
+
+    /* color picker */
+    .picker-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem; }
+    .color-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .color-opt {
+      padding: 0.35rem 0.9rem; border-radius: 6px; border: 1px solid var(--border);
+      font-size: 0.82rem; cursor: pointer; background: var(--surface); color: var(--muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .color-opt:hover, .color-opt.selected { border-color: var(--accent); color: var(--text); }
+
+    /* qty */
+    .qty-row { display: flex; align-items: center; gap: 0.75rem; }
+    .qty-btn {
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 1.1rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s;
+    }
+    .qty-btn:hover { border-color: var(--accent); }
+    .qty-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; min-width: 2ch; text-align: center; }
+
+    .add-cart-btn {
+      width: 100%; padding: 0.95rem; background: var(--accent); color: #fff; border: none;
+      border-radius: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s; letter-spacing: 0.02em;
+    }
+    .add-cart-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .add-cart-btn:active { transform: translateY(0); }
+
+    /* specs */
+    .specs-title { font-family: 'Space Grotesk', sans-serif; font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+    .spec-item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.9rem; }
+    .spec-key { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .spec-val { font-size: 0.85rem; margin-top: 0.2rem; font-weight: 500; }
+
+    /* related */
+    .related { max-width: 1100px; margin: 0 auto 4rem; padding: 0 2rem; }
+    .related h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 640px) { .related-grid { grid-template-columns: 1fr; } }
+    .rel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.25rem; text-decoration: none; color: inherit;
+      display: flex; align-items: center; gap: 1rem; transition: border-color 0.2s;
+    }
+    .rel-card:hover { border-color: rgba(108,99,255,0.4); }
+    .rel-emoji { font-size: 2.2rem; }
+    .rel-name { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600; }
+    .rel-price { font-size: 0.85rem; color: var(--accent); font-weight: 700; margin-top: 0.2rem; }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; background: #22c55e; color: #fff;
+      padding: 0.85rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+      transform: translateY(120%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 999; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .toast.show { transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="logo">TechDrop</a>
+    <div class="nav-right">
+      <a href="/shop" class="nav-link">← Shop</a>
+      <a href="/cart" class="cart-btn">
+        🛒 Cart
+        {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+    </div>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="/">Home</a><span>›</span>
+    <a href="/shop">Shop</a><span>›</span>
+    {{ p.name }}
+  </div>
+
+  <div class="product-layout">
+    <!-- LEFT -->
+    <div>
+      <div class="product-visual">
+        {% if p.badge %}<span class="product-badge">{{ p.badge }}</span>{% endif %}
+        <div class="product-emoji">{{ p.emoji }}</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="product-info">
+      <h1 class="product-name">{{ p.name }}</h1>
+      <div class="product-rating">
+        <span class="stars">★★★★★</span>
+        <span class="rating-val">{{ p.rating }}</span>
+        <span>· {{ "{:,}".format(p.reviews) }} reviews</span>
+      </div>
+      <div class="product-price">${{ "%.2f"|format(p.price) }}</div>
+      <p class="product-long-desc">{{ p.long_description }}</p>
+
+      <form action="/cart/add" method="post" id="add-form">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="qty" id="qty-input" value="1">
+        <input type="hidden" name="color" id="color-input" value="{{ p.colors[0] }}">
+
+        <!-- Color -->
+        <div>
+          <div class="picker-label">Color — <span id="color-label">{{ p.colors[0] }}</span></div>
+          <div class="color-options">
+            {% for c in p.colors %}
+            <div class="color-opt {% if loop.first %}selected{% endif %}" onclick="selectColor('{{ c }}', this)">{{ c }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Qty -->
+        <div class="picker-label" style="margin-top:0.25rem">Quantity</div>
+        <div class="qty-row">
+          <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-val" id="qty-display">1</span>
+          <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+
+        <button type="submit" class="add-cart-btn">Add to Cart 🛒</button>
+      </form>
+
+      <!-- Specs -->
+      <div>
+        <div class="specs-title" style="margin-bottom:0.75rem">Specifications</div>
+        <div class="specs-grid">
+          {% for k, v in p.specs.items() %}
+          <div class="spec-item">
+            <span class="spec-key">{{ k }}</span>
+            <span class="spec-val">{{ v }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related -->
+  <div class="related">
+    <h2>You might also like</h2>
+    <div class="related-grid">
+      {% for r in related %}
+      <a href="/product/{{ r.id }}" class="rel-card">
+        <div class="rel-emoji">{{ r.emoji }}</div>
+        <div>
+          <div class="rel-name">{{ r.name }}</div>
+          <div class="rel-price">${{ "%.2f"|format(r.price) }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✓ Added to cart!</div>
+
+  <script>
+    let qty = 1;
+    function changeQty(d) {
+      qty = Math.max(1, qty + d);
+      document.getElementById('qty-display').textContent = qty;
+      document.getElementById('qty-input').value = qty;
+    }
+    function selectColor(c, el) {
+      document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('color-input').value = c;
+      document.getElementById('color-label').textContent = c;
+    }
+    document.getElementById('add-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const data = new FormData(this);
+      fetch('/cart/add', { method: 'POST', body: data, headers: {'X-Requested-With': 'XMLHttpRequest'} })
+        .then(r => r.json()).then(res => {
+          if (res.success) {
+            const badge = document.querySelector('.cart-badge');
+            if (badge) badge.textContent = res.count;
+            else {
+              const btn = document.querySelector('.cart-btn');
+              const b = document.createElement('span');
+              b.className = 'cart-badge'; b.textContent = res.count;
+              btn.appendChild(b);
+            }
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+          }
+        });
+    });
+  </script>
+</body>
+</html>

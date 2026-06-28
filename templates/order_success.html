@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Confirmed — TechDrop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: #1e1e2e;
+      --accent: #6c63ff; --accent2: #ff6584; --text: #f0f0f5; --muted: #8888aa;
+    }
+    body {
+      background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 2rem;
+    }
+    .glow {
+      position: fixed; width: 500px; height: 500px; border-radius: 50%;
+      filter: blur(100px); opacity: 0.12; pointer-events: none;
+    }
+    .glow-1 { background: #22c55e; top: -200px; left: -100px; }
+    .glow-2 { background: var(--accent); bottom: -200px; right: -100px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 3rem 2.5rem; max-width: 480px; width: 100%; text-align: center; position: relative; z-index: 1;
+    }
+    .check-circle {
+      width: 80px; height: 80px; border-radius: 50%; background: rgba(34,197,94,0.15);
+      border: 2px solid rgba(34,197,94,0.4); display: flex; align-items: center;
+      justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem;
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700;
+      margin-bottom: 0.75rem; letter-spacing: -0.02em;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; }
+    .order-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.25rem; margin-bottom: 2rem; text-align: left;
+    }
+    .order-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .order-row:last-child { margin-bottom: 0; }
+    .okey { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .oval { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.95rem; }
+    .oval.id { color: var(--accent); letter-spacing: 0.05em; }
+
+    .actions { display: flex; flex-direction: column; gap: 0.75rem; }
+    .btn-primary {
+      display: block; background: var(--accent); color: #fff; border-radius: 10px;
+      padding: 0.85rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      font-size: 0.95rem; text-decoration: none; transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary {
+      display: block; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 0.85rem; font-size: 0.9rem; text-decoration: none; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+
+    .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  </style>
+</head>
+<body>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <div class="card">
+    <div class="check-circle">✓</div>
+    <h1>Order Confirmed!</h1>
+    <p class="subtitle">
+      Thanks for your purchase! A confirmation has been sent to <strong>{{ email }}</strong>.<br>
+      Your gear ships within 1-2 business days.
+    </p>
+
+    <div class="order-box">
+      <div class="order-row">
+        <span class="okey">Order ID</span>
+        <span class="oval id">#{{ order_id }}</span>
+      </div>
+      <div class="order-row">
+        <span class="okey">Total Charged</span>
+        <span class="oval">${{ "%.2f"|format(total) }}</span>
+      </div>
+      <div class="order-row">
+        <span class="okey">Estimated Delivery</span>
+        <span class="oval">3-5 business days</span>
+      </div>
+      <div class="order-row">
+        <span class="okey">Shipping</span>
+        <span class="oval" style="color:#22c55e">Free</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="/shop" class="btn-primary">Continue Shopping →</a>
+      <a href="/" class="btn-secondary">Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    // Simple confetti
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const colors = ['#6c63ff','#ff6584','#22c55e','#f5c842','#38bdf8'];
+    const pieces = Array.from({length: 80}, () => ({
+      x: Math.random() * canvas.width, y: -10 - Math.random() * canvas.height * 0.3,
+      w: 6 + Math.random() * 8, h: 3 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      speed: 1.5 + Math.random() * 2.5, angle: Math.random() * 360,
+      spin: (Math.random() - 0.5) * 4, drift: (Math.random() - 0.5) * 1.5
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.globalAlpha = 0.85;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        p.y += p.speed; p.angle += p.spin; p.x += p.drift;
+      });
+      frame++;
+      if (frame < 200) requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
